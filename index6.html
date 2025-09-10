@@ -1,0 +1,671 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خشکبار طلایی - بهترین خشکبار ایران</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .cart-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .admin-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+        
+        .settings-modal {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .product-emoji {
+            font-size: 3rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold" id="siteName">خشکبار طلایی</h1>
+                    <p class="text-blue-100 mt-1" id="siteSlogan">بهترین خشکبار ایران</p>
+                </div>
+                <div class="relative">
+                    <button onclick="toggleCart()" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all duration-300 flex items-center gap-2">
+                        <span>🛒</span>
+                        <span>سبد خرید</span>
+                        <span id="cartCount" class="bg-red-500 text-white rounded-full px-2 py-1 text-sm">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold">سبد خرید</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+        </div>
+        <div id="cartItems" class="p-6 flex-1 overflow-y-auto">
+            <p class="text-gray-500 text-center">سبد خرید خالی است</p>
+        </div>
+        <div class="border-t p-6">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-bold">مجموع:</span>
+                <span id="cartTotal" class="font-bold text-lg text-blue-600">0 تومان</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-medium transition-colors">
+                تکمیل خرید
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">محصولات درجه یک</h2>
+            <p class="text-gray-600 text-lg">تازه‌ترین و بهترین خشکبار‌ها را از ما بخرید</p>
+        </section>
+
+        <!-- Products Grid -->
+        <section id="productsSection">
+            <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="mt-16 bg-white rounded-2xl shadow-lg p-8">
+            <h3 class="text-2xl font-bold text-center mb-8">تماس با ما</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-bold mb-4">اطلاعات تماس</h4>
+                    <div class="space-y-3">
+                        <p class="flex items-center gap-3">
+                            <span>📞</span>
+                            <span id="contactPhone">09123456789</span>
+                        </p>
+                        <p class="flex items-center gap-3">
+                            <span>📧</span>
+                            <span id="contactEmail">info@khoshkbar.com</span>
+                        </p>
+                        <p class="flex items-center gap-3">
+                            <span>📍</span>
+                            <span id="contactAddress">تهران، بازار بزرگ، راسته خشکبار</span>
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <form onsubmit="submitContact(event)" class="space-y-4">
+                        <input type="text" placeholder="نام شما" class="w-full p-3 border rounded-lg" required>
+                        <input type="tel" placeholder="شماره تماس" class="w-full p-3 border rounded-lg" required>
+                        <textarea placeholder="پیام شما" rows="4" class="w-full p-3 border rounded-lg" required></textarea>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors">
+                            ارسال پیام
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 خشکبار طلایی. تمامی حقوق محفوظ است.</p>
+        </div>
+    </footer>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel">
+        <button onclick="toggleSettings()" class="bg-gray-800 hover:bg-gray-700 text-white p-3 rounded-full shadow-lg transition-colors">
+            ⚙️
+        </button>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 settings-modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl mx-4 modal-content">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold">پنل مدیریت</h3>
+                    <button onclick="toggleSettings()" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Site Settings -->
+                    <div>
+                        <h4 class="text-lg font-bold mb-4">تنظیمات سایت</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">نام سایت:</label>
+                                <input type="text" id="siteNameInput" class="w-full p-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">شعار سایت:</label>
+                                <input type="text" id="siteSloganInput" class="w-full p-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">شماره تماس:</label>
+                                <input type="text" id="contactPhoneInput" class="w-full p-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">ایمیل:</label>
+                                <input type="email" id="contactEmailInput" class="w-full p-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">آدرس:</label>
+                                <textarea id="contactAddressInput" class="w-full p-2 border rounded-lg" rows="2"></textarea>
+                            </div>
+                            <button onclick="updateSiteSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg">
+                                بروزرسانی اطلاعات
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Management -->
+                    <div>
+                        <h4 class="text-lg font-bold mb-4">مدیریت محصولات</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">نام محصول:</label>
+                                <input type="text" id="productName" placeholder="بادام زمینی درجه یک" class="w-full p-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">قیمت (تومان):</label>
+                                <input type="number" id="productPrice" placeholder="45000" class="w-full p-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">تصویر محصول:</label>
+                                <div class="space-y-2">
+                                    <input type="file" id="productImage" accept="image/*" class="w-full p-2 border rounded-lg">
+                                    <div class="text-center">
+                                        <span class="text-gray-500">یا</span>
+                                    </div>
+                                    <input type="text" id="productEmoji" placeholder="🥜 ایموجی محصول" class="w-full p-2 border rounded-lg text-center">
+                                </div>
+                                <div id="imagePreview" class="mt-2 text-center hidden">
+                                    <img id="previewImg" src="" alt="پیش‌نمایش" class="w-20 h-20 object-cover rounded-lg mx-auto">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">دسته‌بندی:</label>
+                                <select id="productCategory" class="w-full p-2 border rounded-lg">
+                                    <option value="آجیل">آجیل</option>
+                                    <option value="خشکبار">خشکبار</option>
+                                    <option value="میوه خشک">میوه خشک</option>
+                                    <option value="دانه‌ها">دانه‌ها</option>
+                                </select>
+                            </div>
+                            <button onclick="addProduct()" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg">
+                                افزودن محصول
+                            </button>
+                        </div>
+
+                        <!-- Current Products -->
+                        <div class="mt-6">
+                            <h5 class="font-bold mb-3">محصولات فعلی:</h5>
+                            <div id="currentProducts" class="space-y-2 max-h-40 overflow-y-auto">
+                                <!-- Current products will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Color Settings -->
+                <div class="mt-8 pt-6 border-t">
+                    <h4 class="text-lg font-bold mb-4">تنظیمات رنگ</h4>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">رنگ اصلی:</label>
+                            <input type="color" id="primaryColor" value="#667eea" class="w-full h-10 border rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">رنگ ثانویه:</label>
+                            <input type="color" id="secondaryColor" value="#764ba2" class="w-full h-10 border rounded-lg">
+                        </div>
+                    </div>
+                    <button onclick="updateColors()" class="mt-4 bg-purple-600 hover:bg-purple-700 text-white py-2 px-6 rounded-lg">
+                        اعمال رنگ‌ها
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let products = [
+            { id: 1, name: 'بادام زمینی درجه یک', price: 45000, image: '🥜', category: 'آجیل', type: 'emoji' },
+            { id: 2, name: 'کشمش آفتابی', price: 35000, image: '🍇', category: 'خشکبار', type: 'emoji' },
+            { id: 3, name: 'بادام شیرین', price: 120000, image: '🌰', category: 'آجیل', type: 'emoji' },
+            { id: 4, name: 'انجیر خشک', price: 65000, image: '🥭', category: 'میوه خشک', type: 'emoji' },
+            { id: 5, name: 'فندق ترک', price: 150000, image: '🌰', category: 'آجیل', type: 'emoji' },
+            { id: 6, name: 'خرما مضافتی', price: 55000, image: '🍯', category: 'خشکبار', type: 'emoji' },
+            { id: 7, name: 'گردو درجه یک', price: 180000, image: '🥜', category: 'آجیل', type: 'emoji' },
+            { id: 8, name: 'پسته اکبری', price: 220000, image: '🥜', category: 'آجیل', type: 'emoji' }
+        ];
+        
+        let cart = [];
+        let nextProductId = 9;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            loadSettings();
+            updateCurrentProductsList();
+            
+            // Image preview functionality
+            document.getElementById('productImage').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImg').src = e.target.result;
+                        document.getElementById('imagePreview').classList.remove('hidden');
+                        // Clear emoji when image is selected
+                        document.getElementById('productEmoji').value = '';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Clear image preview when emoji is entered
+            document.getElementById('productEmoji').addEventListener('input', function() {
+                if (this.value.trim()) {
+                    document.getElementById('imagePreview').classList.add('hidden');
+                    document.getElementById('productImage').value = '';
+                }
+            });
+        });
+
+        // Load products into the grid
+        function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card bg-white rounded-2xl shadow-lg p-6 text-center hover:shadow-xl transition-all duration-300';
+                
+                const imageHtml = product.type === 'image' 
+                    ? `<img src="${product.image}" alt="${product.name}" class="product-image mx-auto mb-4">`
+                    : `<div class="product-emoji mb-4">${product.image}</div>`;
+                
+                productCard.innerHTML = `
+                    ${imageHtml}
+                    <h3 class="font-bold text-lg mb-2">${product.name}</h3>
+                    <p class="text-gray-600 mb-2">${product.category}</p>
+                    <p class="text-2xl font-bold text-blue-600 mb-4">${product.price.toLocaleString()} تومان</p>
+                    <button onclick="addToCart(${product.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition-colors">
+                        افزودن به سبد
+                    </button>
+                `;
+                
+                grid.appendChild(productCard);
+            });
+        }
+
+        // Add product to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCartDisplay();
+            
+            // Show success message
+            showNotification('محصول به سبد خرید اضافه شد!', 'success');
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center">سبد خرید خالی است</p>';
+                cartTotal.textContent = '0 تومان';
+                return;
+            }
+            
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item flex items-center justify-between p-3 border-b">
+                    <div class="flex items-center gap-3">
+                        ${item.type === 'image' 
+                            ? `<img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded">`
+                            : `<span class="text-2xl">${item.image}</span>`
+                        }
+                        <div>
+                            <h4 class="font-medium text-sm">${item.name}</h4>
+                            <p class="text-gray-600 text-xs">${item.price.toLocaleString()} تومان</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeQuantity(${item.id}, -1)" class="bg-gray-200 hover:bg-gray-300 w-6 h-6 rounded text-sm">-</button>
+                        <span class="text-sm font-medium">${item.quantity}</span>
+                        <button onclick="changeQuantity(${item.id}, 1)" class="bg-gray-200 hover:bg-gray-300 w-6 h-6 rounded text-sm">+</button>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 mr-2">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = total.toLocaleString() + ' تومان';
+        }
+
+        // Change item quantity
+        function changeQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartDisplay();
+                }
+            }
+        }
+
+        // Remove item from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+        }
+
+        // Toggle cart sidebar
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        // Toggle settings modal
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+            
+            if (!modal.classList.contains('hidden')) {
+                loadSettingsForm();
+            }
+        }
+
+        // Load current settings into form
+        function loadSettingsForm() {
+            document.getElementById('siteNameInput').value = document.getElementById('siteName').textContent;
+            document.getElementById('siteSloganInput').value = document.getElementById('siteSlogan').textContent;
+            document.getElementById('contactPhoneInput').value = document.getElementById('contactPhone').textContent;
+            document.getElementById('contactEmailInput').value = document.getElementById('contactEmail').textContent;
+            document.getElementById('contactAddressInput').value = document.getElementById('contactAddress').textContent;
+        }
+
+        // Update site settings
+        function updateSiteSettings() {
+            document.getElementById('siteName').textContent = document.getElementById('siteNameInput').value;
+            document.getElementById('siteSlogan').textContent = document.getElementById('siteSloganInput').value;
+            document.getElementById('contactPhone').textContent = document.getElementById('contactPhoneInput').value;
+            document.getElementById('contactEmail').textContent = document.getElementById('contactEmailInput').value;
+            document.getElementById('contactAddress').textContent = document.getElementById('contactAddressInput').value;
+            
+            saveSettings();
+            showNotification('تنظیمات بروزرسانی شد!', 'success');
+        }
+
+        // Add new product
+        function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const price = parseInt(document.getElementById('productPrice').value);
+            const emoji = document.getElementById('productEmoji').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const imageFile = document.getElementById('productImage').files[0];
+            
+            if (!name || !price || (!emoji && !imageFile)) {
+                showNotification('لطفاً تمام فیلدها را پر کنید!', 'error');
+                return;
+            }
+            
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newProduct = {
+                        id: nextProductId++,
+                        name: name,
+                        price: price,
+                        image: e.target.result,
+                        category: category,
+                        type: 'image'
+                    };
+                    
+                    products.push(newProduct);
+                    loadProducts();
+                    updateCurrentProductsList();
+                    clearProductForm();
+                    showNotification('محصول با موفقیت اضافه شد!', 'success');
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                const newProduct = {
+                    id: nextProductId++,
+                    name: name,
+                    price: price,
+                    image: emoji,
+                    category: category,
+                    type: 'emoji'
+                };
+                
+                products.push(newProduct);
+                loadProducts();
+                updateCurrentProductsList();
+                clearProductForm();
+                showNotification('محصول با موفقیت اضافه شد!', 'success');
+            }
+        }
+
+        // Clear product form
+        function clearProductForm() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productEmoji').value = '';
+            document.getElementById('productImage').value = '';
+            document.getElementById('imagePreview').classList.add('hidden');
+        }
+
+        // Update current products list
+        function updateCurrentProductsList() {
+            const container = document.getElementById('currentProducts');
+            container.innerHTML = products.map(product => `
+                <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                    <div class="flex items-center gap-2">
+                        ${product.type === 'image' 
+                            ? `<img src="${product.image}" alt="${product.name}" class="w-8 h-8 object-cover rounded">`
+                            : `<span>${product.image}</span>`
+                        }
+                        <span class="text-sm">${product.name}</span>
+                    </div>
+                    <button onclick="removeProduct(${product.id})" class="text-red-500 hover:text-red-700 text-sm">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        // Remove product
+        function removeProduct(productId) {
+            products = products.filter(p => p.id !== productId);
+            loadProducts();
+            updateCurrentProductsList();
+            showNotification('محصول حذف شد!', 'success');
+        }
+
+        // Update colors
+        function updateColors() {
+            const primary = document.getElementById('primaryColor').value;
+            const secondary = document.getElementById('secondaryColor').value;
+            
+            const style = document.createElement('style');
+            style.innerHTML = `
+                .gradient-bg {
+                    background: linear-gradient(135deg, ${primary} 0%, ${secondary} 100%) !important;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            showNotification('رنگ‌ها بروزرسانی شد!', 'success');
+        }
+
+        // Checkout function
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('سبد خرید خالی است!', 'error');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const message = `سفارش جدید:\n\n${cart.map(item => `${item.name} - ${item.quantity} عدد - ${(item.price * item.quantity).toLocaleString()} تومان`).join('\n')}\n\nمجموع: ${total.toLocaleString()} تومان`;
+            
+            const phone = document.getElementById('contactPhone').textContent;
+            const whatsappUrl = `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+            
+            window.open(whatsappUrl, '_blank');
+            
+            cart = [];
+            updateCartDisplay();
+            toggleCart();
+            showNotification('سفارش شما ارسال شد!', 'success');
+        }
+
+        // Contact form submission
+        function submitContact(event) {
+            event.preventDefault();
+            showNotification('پیام شما ارسال شد! به زودی با شما تماس خواهیم گرفت.', 'success');
+            event.target.reset();
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            } text-white`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Save settings to localStorage
+        function saveSettings() {
+            const settings = {
+                siteName: document.getElementById('siteName').textContent,
+                siteSlogan: document.getElementById('siteSlogan').textContent,
+                contactPhone: document.getElementById('contactPhone').textContent,
+                contactEmail: document.getElementById('contactEmail').textContent,
+                contactAddress: document.getElementById('contactAddress').textContent,
+                products: products
+            };
+            localStorage.setItem('siteSettings', JSON.stringify(settings));
+        }
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const saved = localStorage.getItem('siteSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                document.getElementById('siteName').textContent = settings.siteName || 'خشکبار طلایی';
+                document.getElementById('siteSlogan').textContent = settings.siteSlogan || 'بهترین خشکبار ایران';
+                document.getElementById('contactPhone').textContent = settings.contactPhone || '09123456789';
+                document.getElementById('contactEmail').textContent = settings.contactEmail || 'info@khoshkbar.com';
+                document.getElementById('contactAddress').textContent = settings.contactAddress || 'تهران، بازار بزرگ، راسته خشکبار';
+                
+                if (settings.products) {
+                    products = settings.products;
+                    nextProductId = Math.max(...products.map(p => p.id)) + 1;
+                }
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('settingsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleSettings();
+            }
+        });
+
+        // Close cart when clicking outside
+        document.addEventListener('click', function(e) {
+            const cart = document.getElementById('cartSidebar');
+            const cartButton = e.target.closest('button[onclick="toggleCart()"]');
+            
+            if (!cart.contains(e.target) && !cartButton && !cart.classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97d27bd0d47c3735',t:'MTc1NzU0NDYxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
